@@ -3,6 +3,7 @@
 import { useState } from "react";
 import universities from "../data/universities.json";
 import AdSlot from "../components/AdSlot";
+import ThemeToggle from "../components/ThemeToggle";
 
 type Program = {
   code: string;
@@ -23,6 +24,8 @@ type University = {
 
 const allUniversities: University[] = universities as University[];
 
+const cities = ["все", "Москва", "Московская область", "Балашиха", "Химки", "Подольск", "Мытищи", "Королёв", "Люберцы", "Красногорск", "Одинцово", "Домодедово", "Коломна", "Орехово-Зуево", "Дубна"];
+
 export default function Home() {
   const [score, setScore] = useState<string>("");
   const [type, setType] = useState<string>("все");
@@ -38,7 +41,7 @@ export default function Home() {
 
     const filtered = allUniversities.filter((u) => {
       const typeOk = type === "все" || u.type === type;
-      const cityOk = city === "все" || u.city === city;
+      const cityOk = city === "все" || u.city === city || u.city.includes(city);
       if (!typeOk || !cityOk) return false;
 
       return u.programs.some((p) => {
@@ -53,19 +56,22 @@ export default function Home() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-6">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">
-          Proforient
-        </h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Куда поступить в Москве и Московской области
-        </p>
+      <header className="mb-6 flex items-start justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+            ПрофПуть
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Твой путь к профессии и поступлению
+          </p>
+        </div>
+        <ThemeToggle />
       </header>
 
-      <section className="rounded-2xl bg-white p-5 shadow-sm border border-slate-200">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <section className="rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
               Сумма баллов ЕГЭ / пробников
             </label>
             <input
@@ -73,18 +79,18 @@ export default function Home() {
               value={score}
               onChange={(e) => setScore(e.target.value)}
               placeholder="Например, 220"
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base outline-none focus:border-blue-500"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-base text-slate-900 dark:text-white outline-none focus:border-blue-500"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
               Тип
             </label>
             <select
               value={type}
               onChange={(e) => setType(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base outline-none focus:border-blue-500"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-base text-slate-900 dark:text-white outline-none focus:border-blue-500"
             >
               <option value="все">Все</option>
               <option value="вуз">Вузы</option>
@@ -93,27 +99,31 @@ export default function Home() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Регион
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Город / регион
             </label>
             <select
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base outline-none focus:border-blue-500"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-base text-slate-900 dark:text-white outline-none focus:border-blue-500"
             >
-              <option value="все">Все</option>
-              <option value="Москва">Москва</option>
-              <option value="Московская область">Московская область</option>
+              {cities.map((c) => (
+                <option key={c} value={c}>
+                  {c === "все" ? "Все" : c}
+                </option>
+              ))}
             </select>
           </div>
-        </div>
 
-        <button
-          onClick={handleSearch}
-          className="mt-4 w-full rounded-xl bg-blue-600 px-4 py-3 text-white font-semibold hover:bg-blue-700 active:scale-[0.99] transition"
-        >
-          Подобрать
-        </button>
+          <div className="flex items-end">
+            <button
+              onClick={handleSearch}
+              className="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-white font-semibold hover:bg-blue-700 active:scale-[0.99] transition"
+            >
+              Подобрать
+            </button>
+          </div>
+        </div>
       </section>
 
       <AdSlot />
@@ -121,33 +131,33 @@ export default function Home() {
       {results !== null && (
         <section className="mt-6 space-y-4">
           {results.length === 0 ? (
-            <p className="text-center text-slate-500">
+            <p className="text-center text-slate-500 dark:text-slate-400">
               Ничего не найдено. Попробуйте изменить баллы или фильтры.
             </p>
           ) : (
             results.map((u) => (
               <div
                 key={u.name}
-                className="rounded-2xl bg-white p-4 shadow-sm border border-slate-200"
+                className="rounded-2xl bg-white dark:bg-slate-900 p-4 shadow-sm border border-slate-200 dark:border-slate-800"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <h2 className="text-lg font-semibold text-slate-900">
+                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                     {u.name}
                   </h2>
-                  <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                  <span className="shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-xs text-slate-600 dark:text-slate-300">
                     {u.type}
                   </span>
                 </div>
-                <p className="text-sm text-slate-500 mt-0.5">{u.city}</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{u.city}</p>
 
                 <div className="mt-3 space-y-2">
                   {u.programs.map((p) => (
                     <div
                       key={p.code}
-                      className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-sm"
+                      className="flex items-center justify-between rounded-lg bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
                     >
                       <div>
-                        <span className="font-medium text-slate-800">
+                        <span className="font-medium text-slate-800 dark:text-slate-100">
                           {p.name}
                         </span>
                         <span className="ml-2 text-xs text-slate-400">
@@ -156,12 +166,12 @@ export default function Home() {
                       </div>
                       <div className="text-right">
                         {p.score != null && (
-                          <div className="font-semibold text-blue-600">
+                          <div className="font-semibold text-blue-600 dark:text-blue-400">
                             {u.type === "колледж" ? `ср. ${p.score}` : p.score}
                           </div>
                         )}
                         {p.budget && (
-                          <div className="text-xs text-emerald-600">бюджет</div>
+                          <div className="text-xs text-emerald-600 dark:text-emerald-400">бюджет</div>
                         )}
                       </div>
                     </div>
@@ -173,7 +183,32 @@ export default function Home() {
         </section>
       )}
 
-      <footer className="mt-10 text-center text-xs text-slate-400">
+      <section className="mt-8 rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-3">
+          Как это работает
+        </h2>
+        <ol className="space-y-2 text-sm text-slate-600 dark:text-slate-300 list-decimal list-inside">
+          <li>Введи сумму баллов ЕГЭ или пробников.</li>
+          <li>Выбери тип (вуз или колледж) и город.</li>
+          <li>Нажми «Подобрать» — увидишь варианты с проходными баллами.</li>
+          <li>Уточняй данные на официальных сайтах учебных заведений.</li>
+        </ol>
+      </section>
+
+      <section className="mt-4 rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-3">
+          Что сдавать: памятка
+        </h2>
+        <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-300 list-disc list-inside">
+          <li>IT и инженерия: математика, информатика/физика, русский.</li>
+          <li>Медицина: биология, химия, русский.</li>
+          <li>Экономика и управление: математика, обществознание, русский.</li>
+          <li>Педагогика и психология: обществознание, биология/русский.</li>
+          <li>Журналистика и филология: русский, литература, иностранный.</li>
+        </ul>
+      </section>
+
+      <footer className="mt-10 text-center text-xs text-slate-400 dark:text-slate-500">
         Данные справочные, уточняйте на официальных сайтах учебных заведений.
       </footer>
     </main>
