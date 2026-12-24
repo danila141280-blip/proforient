@@ -58,10 +58,28 @@ export default async function InstitutionPage({
       </div>
 
       <section className="overflow-hidden rounded-2xl bg-white dark:bg-slate-900 shadow-sm border border-slate-200 dark:border-slate-800">
-        <div className="flex h-48 w-full items-center justify-center bg-gradient-to-br from-blue-500 to-indigo-600 text-white">
-          <span className="text-4xl font-bold">
-            {institution.name.slice(0, 2).toUpperCase()}
-          </span>
+        <div className="relative h-48 w-full">
+          {institution.photo ? (
+            <img
+              src={institution.photo}
+              alt={institution.name}
+              className="h-48 w-full object-cover"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).style.display = "none";
+                const fallback = e.currentTarget.nextElementSibling as HTMLElement;
+                if (fallback) fallback.style.display = "flex";
+              }}
+            />
+          ) : null}
+
+          <div
+            className="h-48 w-full items-center justify-center bg-gradient-to-br from-blue-500 to-indigo-600 text-white"
+            style={{ display: institution.photo ? "none" : "flex" }}
+          >
+            <span className="text-4xl font-bold">
+              {institution.name.slice(0, 2).toUpperCase()}
+            </span>
+          </div>
         </div>
 
         <div className="p-5">
