@@ -27,20 +27,7 @@ const allUniversities: University[] = universities as University[];
 
 const cities = [
   "все",
-  "Москва",
-  "Московская область",
-  "Балашиха",
-  "Химки",
-  "Подольск",
-  "Мытищи",
-  "Королёв",
-  "Люберцы",
-  "Красногорск",
-  "Одинцово",
-  "Домодедово",
-  "Коломна",
-  "Орехово-Зуево",
-  "Дубна",
+  ...Array.from(new Set(allUniversities.map((u) => u.city))),
 ];
 
 export default function Home() {
@@ -52,13 +39,18 @@ export default function Home() {
   const handleSearch = () => {
     const num = parseInt(score, 10);
     if (isNaN(num)) {
-      setResults(allUniversities);
+      const filteredByCityAndType = allUniversities.filter((u) => {
+        const typeOk = type === "все" || u.type === type;
+        const cityOk = city === "все" || u.city === city;
+        return typeOk && cityOk;
+      });
+      setResults(filteredByCityAndType);
       return;
     }
 
     const filtered = allUniversities.filter((u) => {
       const typeOk = type === "все" || u.type === type;
-      const cityOk = city === "все" || u.city === city || u.city.includes(city);
+      const cityOk = city === "все" || u.city === city;
       if (!typeOk || !cityOk) return false;
 
       return u.programs.some((p) => {
@@ -88,6 +80,12 @@ export default function Home() {
             className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-700 dark:text-slate-200"
           >
             ⚙️
+          </Link>
+          <Link
+            href="/subscribe"
+            className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-700 dark:text-slate-200"
+          >
+            💎
           </Link>
           <ThemeToggle />
         </div>
@@ -178,33 +176,41 @@ export default function Home() {
                 </p>
 
                 <div className="mt-3 space-y-2">
-                  {u.programs.map((p) => (
-                    <div
-                      key={p.code}
-                      className="flex items-center justify-between rounded-lg bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
-                    >
-                      <div>
-                        <span className="font-medium text-slate-800 dark:text-slate-100">
-                          {p.name}
-                        </span>
-                        <span className="ml-2 text-xs text-slate-400">
-                          {p.code}
-                        </span>
+                  {u.programs.length === 0 ? (
+                    <p className="text-sm text-slate-400">
+                      Программы уточняются
+                    </p>
+                  ) : (
+                    u.programs.map((p) => (
+                      <div
+                        key={p.code}
+                        className="flex items-center justify-between rounded-lg bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+                      >
+                        <div>
+                          <span className="font-medium text-slate-800 dark:text-slate-100">
+                            {p.name}
+                          </span>
+                          <span className="ml-2 text-xs text-slate-400">
+                            {p.code}
+                          </span>
+                        </div>
+                        <div className="text-right">
+                          {p.score != null && (
+                            <div className="font-semibold text-blue-600 dark:text-blue-400">
+                              {u.type === "колледж"
+                                ? `ср. ${p.score}`
+                                : p.score}
+                            </div>
+                          )}
+                          {p.budget && (
+                            <div className="text-xs text-emerald-600 dark:text-emerald-400">
+                              бюджет
+                            </div>
+                          )}
+                        </div>
                       </div>
-                      <div className="text-right">
-                        {p.score != null && (
-                          <div className="font-semibold text-blue-600 dark:text-blue-400">
-                            {u.type === "колледж" ? `ср. ${p.score}` : p.score}
-                          </div>
-                        )}
-                        {p.budget && (
-                          <div className="text-xs text-emerald-600 dark:text-emerald-400">
-                            бюджет
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
               </div>
             ))
