@@ -34,13 +34,6 @@ const cities = [
   ...Array.from(new Set(allUniversities.map((u) => u.city))),
 ];
 
-function slugify(name: string) {
-  return name
-    .toLowerCase()
-    .replace(/[^a-zа-я0-9]+/gi, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
 export default function Home() {
   const [score, setScore] = useState<string>("");
   const [type, setType] = useState<string>("все");
@@ -172,10 +165,12 @@ export default function Home() {
             results.map((u) => {
               const rating = u.rating ?? 4.0;
               const fullStars = Math.round(rating);
+              const index = allUniversities.findIndex((x) => x.name === u.name);
+
               return (
                 <Link
                   key={u.name}
-                  href={`/institution/${slugify(u.name)}`}
+                  href={`/institution/${index}`}
                   className="block rounded-2xl bg-white dark:bg-slate-900 p-4 shadow-sm border border-slate-200 dark:border-slate-800 hover:border-blue-400 transition"
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -210,7 +205,9 @@ export default function Home() {
 
                   <div className="mt-3 space-y-2">
                     {u.programs.length === 0 ? (
-                      <p className="text-sm text-slate-400">Программы уточняются</p>
+                      <p className="text-sm text-slate-400">
+                        Программы уточняются
+                      </p>
                     ) : (
                       u.programs.map((p) => (
                         <div
