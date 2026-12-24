@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import universities from "../data/universities.json";
 import AdSlot from "../components/AdSlot";
 import ThemeToggle from "../components/ThemeToggle";
@@ -24,7 +25,23 @@ type University = {
 
 const allUniversities: University[] = universities as University[];
 
-const cities = ["все", "Москва", "Московская область", "Балашиха", "Химки", "Подольск", "Мытищи", "Королёв", "Люберцы", "Красногорск", "Одинцово", "Домодедово", "Коломна", "Орехово-Зуево", "Дубна"];
+const cities = [
+  "все",
+  "Москва",
+  "Московская область",
+  "Балашиха",
+  "Химки",
+  "Подольск",
+  "Мытищи",
+  "Королёв",
+  "Люберцы",
+  "Красногорск",
+  "Одинцово",
+  "Домодедово",
+  "Коломна",
+  "Орехово-Зуево",
+  "Дубна",
+];
 
 export default function Home() {
   const [score, setScore] = useState<string>("");
@@ -65,7 +82,15 @@ export default function Home() {
             Твой путь к профессии и поступлению
           </p>
         </div>
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <Link
+            href="/settings"
+            className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-700 dark:text-slate-200"
+          >
+            ⚙️
+          </Link>
+          <ThemeToggle />
+        </div>
       </header>
 
       <section className="rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-sm border border-slate-200 dark:border-slate-800">
@@ -148,7 +173,9 @@ export default function Home() {
                     {u.type}
                   </span>
                 </div>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{u.city}</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                  {u.city}
+                </p>
 
                 <div className="mt-3 space-y-2">
                   {u.programs.map((p) => (
@@ -171,7 +198,9 @@ export default function Home() {
                           </div>
                         )}
                         {p.budget && (
-                          <div className="text-xs text-emerald-600 dark:text-emerald-400">бюджет</div>
+                          <div className="text-xs text-emerald-600 dark:text-emerald-400">
+                            бюджет
+                          </div>
                         )}
                       </div>
                     </div>
