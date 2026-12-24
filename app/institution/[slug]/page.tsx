@@ -58,11 +58,11 @@ export default async function InstitutionPage({
       </div>
 
       <section className="overflow-hidden rounded-2xl bg-white dark:bg-slate-900 shadow-sm border border-slate-200 dark:border-slate-800">
-        <img
-          src={institution.photo || "https://placehold.co/800x400?text=Фото"}
-          alt={institution.name}
-          className="h-48 w-full object-cover"
-        />
+        <div className="flex h-48 w-full items-center justify-center bg-gradient-to-br from-blue-500 to-indigo-600 text-white">
+          <span className="text-4xl font-bold">
+            {institution.name.slice(0, 2).toUpperCase()}
+          </span>
+        </div>
 
         <div className="p-5">
           <div className="flex items-start justify-between gap-2">
