@@ -16,6 +16,10 @@ type Program = {
 type University = {
   name: string;
   city: string;
+  address?: string;
+  photo?: string;
+  rating?: number;
+  places?: number;
   type: string;
   avgEge: number | null;
   programs: Program[];
@@ -29,6 +33,13 @@ const cities = [
   "все",
   ...Array.from(new Set(allUniversities.map((u) => u.city))),
 ];
+
+function slugify(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/[^a-zа-я0-9]+/gi, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
 export default function Home() {
   const [score, setScore] = useState<string>("");
@@ -158,62 +169,83 @@ export default function Home() {
               Ничего не найдено. Попробуйте изменить баллы или фильтры.
             </p>
           ) : (
-            results.map((u) => (
-              <div
-                key={u.name}
-                className="rounded-2xl bg-white dark:bg-slate-900 p-4 shadow-sm border border-slate-200 dark:border-slate-800"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                    {u.name}
-                  </h2>
-                  <span className="shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-xs text-slate-600 dark:text-slate-300">
-                    {u.type}
-                  </span>
-                </div>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                  {u.city}
-                </p>
+            results.map((u) => {
+              const rating = u.rating ?? 4.0;
+              const fullStars = Math.round(rating);
+              return (
+                <Link
+                  key={u.name}
+                  href={`/institution/${slugify(u.name)}`}
+                  className="block rounded-2xl bg-white dark:bg-slate-900 p-4 shadow-sm border border-slate-200 dark:border-slate-800 hover:border-blue-400 transition"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                      {u.name}
+                    </h2>
+                    <span className="shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-xs text-slate-600 dark:text-slate-300">
+                      {u.type}
+                    </span>
+                  </div>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                    {u.city}
+                  </p>
 
-                <div className="mt-3 space-y-2">
-                  {u.programs.length === 0 ? (
-                    <p className="text-sm text-slate-400">
-                      Программы уточняются
-                    </p>
-                  ) : (
-                    u.programs.map((p) => (
-                      <div
-                        key={p.code}
-                        className="flex items-center justify-between rounded-lg bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+                  <div className="mt-1 flex items-center gap-1">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <span
+                        key={i}
+                        className={
+                          i < fullStars
+                            ? "text-yellow-400"
+                            : "text-slate-300 dark:text-slate-600"
+                        }
                       >
-                        <div>
-                          <span className="font-medium text-slate-800 dark:text-slate-100">
-                            {p.name}
-                          </span>
-                          <span className="ml-2 text-xs text-slate-400">
-                            {p.code}
-                          </span>
+                        ★
+                      </span>
+                    ))}
+                    <span className="ml-1 text-xs text-slate-500 dark:text-slate-400">
+                      {rating.toFixed(1)}
+                    </span>
+                  </div>
+
+                  <div className="mt-3 space-y-2">
+                    {u.programs.length === 0 ? (
+                      <p className="text-sm text-slate-400">Программы уточняются</p>
+                    ) : (
+                      u.programs.map((p) => (
+                        <div
+                          key={p.code}
+                          className="flex items-center justify-between rounded-lg bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+                        >
+                          <div>
+                            <span className="font-medium text-slate-800 dark:text-slate-100">
+                              {p.name}
+                            </span>
+                            <span className="ml-2 text-xs text-slate-400">
+                              {p.code}
+                            </span>
+                          </div>
+                          <div className="text-right">
+                            {p.score != null && (
+                              <div className="font-semibold text-blue-600 dark:text-blue-400">
+                                {u.type === "колледж"
+                                  ? `ср. ${p.score}`
+                                  : p.score}
+                              </div>
+                            )}
+                            {p.budget && (
+                              <div className="text-xs text-emerald-600 dark:text-emerald-400">
+                                бюджет
+                              </div>
+                            )}
+                          </div>
                         </div>
-                        <div className="text-right">
-                          {p.score != null && (
-                            <div className="font-semibold text-blue-600 dark:text-blue-400">
-                              {u.type === "колледж"
-                                ? `ср. ${p.score}`
-                                : p.score}
-                            </div>
-                          )}
-                          {p.budget && (
-                            <div className="text-xs text-emerald-600 dark:text-emerald-400">
-                              бюджет
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            ))
+                      ))
+                    )}
+                  </div>
+                </Link>
+              );
+            })
           )}
         </section>
       )}
