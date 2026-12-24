@@ -24,25 +24,21 @@ type University = {
 
 const allUniversities: University[] = universities as University[];
 
-function slugify(name: string) {
-  return name
-    .toLowerCase()
-    .replace(/[^a-zа-я0-9]+/gi, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
 export default async function InstitutionPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const institution = allUniversities.find((u) => slugify(u.name) === slug);
+  const index = parseInt(slug, 10);
+  const institution = Number.isNaN(index) ? undefined : allUniversities[index];
 
   if (!institution) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-6">
-        <p className="text-slate-600 dark:text-slate-300">Учебное заведение не найдено.</p>
+        <p className="text-slate-600 dark:text-slate-300">
+          Учебное заведение не найдено.
+        </p>
         <Link href="/" className="text-blue-600 underline mt-2 inline-block">
           На главную
         </Link>
@@ -92,7 +88,11 @@ export default async function InstitutionPage({
             {Array.from({ length: 5 }).map((_, i) => (
               <span
                 key={i}
-                className={i < fullStars ? "text-yellow-400" : "text-slate-300 dark:text-slate-600"}
+                className={
+                  i < fullStars
+                    ? "text-yellow-400"
+                    : "text-slate-300 dark:text-slate-600"
+                }
               >
                 ★
               </span>
@@ -104,13 +104,17 @@ export default async function InstitutionPage({
 
           <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
             <div className="rounded-xl bg-slate-50 dark:bg-slate-800 p-3">
-              <div className="text-slate-500 dark:text-slate-400">Бюджетных мест</div>
+              <div className="text-slate-500 dark:text-slate-400">
+                Бюджетных мест
+              </div>
               <div className="font-semibold text-slate-900 dark:text-white">
                 {institution.places ?? "—"}
               </div>
             </div>
             <div className="rounded-xl bg-slate-50 dark:bg-slate-800 p-3">
-              <div className="text-slate-500 dark:text-slate-400">Средний балл ЕГЭ</div>
+              <div className="text-slate-500 dark:text-slate-400">
+                Средний балл ЕГЭ
+              </div>
               <div className="font-semibold text-slate-900 dark:text-white">
                 {institution.avgEge ?? "—"}
               </div>
@@ -152,12 +156,16 @@ export default async function InstitutionPage({
                       <span className="font-medium text-slate-800 dark:text-slate-100">
                         {p.name}
                       </span>
-                      <span className="ml-2 text-xs text-slate-400">{p.code}</span>
+                      <span className="ml-2 text-xs text-slate-400">
+                        {p.code}
+                      </span>
                     </div>
                     <div className="text-right">
                       {p.score != null && (
                         <div className="font-semibold text-blue-600 dark:text-blue-400">
-                          {institution.type === "колледж" ? `ср. ${p.score}` : p.score}
+                          {institution.type === "колледж"
+                            ? `ср. ${p.score}`
+                            : p.score}
                         </div>
                       )}
                       {p.budget && (
@@ -172,9 +180,7 @@ export default async function InstitutionPage({
             </div>
           </div>
 
-          <p className="mt-6 text-xs text-slate-400">
-            {institution.source}
-          </p>
+          <p className="mt-6 text-xs text-slate-400">{institution.source}</p>
         </div>
       </section>
     </main>
