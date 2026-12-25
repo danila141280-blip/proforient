@@ -1,6 +1,6 @@
 "use client";
 
-impor { useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import universities from "../data/universities.json";
 import AdSlot from "../components/AdSlot";
