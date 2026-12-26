@@ -1,5 +1,5 @@
 import Link from "next/link";
-import tests from "../../data/tests.json";
+import egeMath from "../../data/tests/ege-math.json";
 
 type Subject = {
   id: string;
@@ -7,16 +7,9 @@ type Subject = {
   questions: unknown[];
 };
 
-type Exam = {
-  title: string;
-  subjects: Subject[];
-};
-
-const allTests = tests as Record<string, Exam>;
+const subjects: Subject[] = [egeMath as Subject];
 
 export default function TestsPage() {
-  const exams = Object.entries(allTests);
-
   return (
     <main className="mx-auto max-w-3xl px-4 py-6">
       <div className="mb-4">
@@ -29,32 +22,23 @@ export default function TestsPage() {
         Пробники
       </h1>
       <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-        Выбери класс и предмет — в конце увидишь результат и разбор.
+        Выбери предмет — в конце увидишь результат и разбор.
       </p>
 
-      <div className="mt-6 space-y-6">
-        {exams.map(([examId, exam]) => (
-          <section key={examId}>
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-3">
-              {exam.title}
-            </h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {exam.subjects.map((s) => (
-                <Link
-                  key={s.id}
-                  href={`/tests/${examId}/${s.id}`}
-                  className="rounded-2xl bg-white dark:bg-slate-900 p-4 shadow-sm border border-slate-200 dark:border-slate-800 hover:border-blue-400 transition"
-                >
-                  <div className="font-semibold text-slate-900 dark:text-white">
-                    {s.name}
-                  </div>
-                  <div className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                    {s.questions.length} вопросов
-                  </div>
-                </Link>
-              ))}
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {subjects.map((s) => (
+          <Link
+            key={s.id}
+            href={`/tests/ege/${s.id}`}
+            className="rounded-2xl bg-white dark:bg-slate-900 p-4 shadow-sm border border-slate-200 dark:border-slate-800 hover:border-blue-400 transition"
+          >
+            <div className="font-semibold text-slate-900 dark:text-white">
+              {s.name}
             </div>
-          </section>
+            <div className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              {s.questions.length} вопросов
+            </div>
+          </Link>
         ))}
       </div>
     </main>
