@@ -2,7 +2,7 @@
 
 import { use, useState } from "react";
 import Link from "next/link";
-import tests from "../../../../data/tests.json";
+import egeMath from "../../../../data/tests/ege-math.json";
 
 type Question = {
   id: number;
@@ -18,26 +18,20 @@ type Subject = {
   questions: Question[];
 };
 
-type Exam = {
-  title: string;
-  subjects: Subject[];
-};
-
-const allTests = tests as Record<string, Exam>;
+const egeMathData = egeMath as Subject;
 
 export default function TestPage({
   params,
 }: {
   params: Promise<{ exam: string; subject: string }>;
 }) {
-  const { exam: examId, subject: subjectId } = use(params);
-  const exam = allTests[examId];
-  const subject = exam?.subjects.find((s) => s.id === subjectId);
+  const { exam, subject } = use(params);
+  const data = exam === "ege" && subject === "math" ? egeMathData : null;
 
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
 
-  if (!exam || !subject) {
+  if (!data) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-6">
         <p className="text-slate-600 dark:text-slate-300">Тест не найден.</p>
@@ -48,9 +42,9 @@ export default function TestPage({
     );
   }
 
-  const total = subject.questions.length;
+  const total = data.questions.length;
   const answered = Object.keys(answers).length;
-  const correctCount = subject.questions.filter(
+  const correctCount = data.questions.filter(
     (q) => answers[q.id] === q.correct
   ).length;
 
@@ -68,7 +62,7 @@ export default function TestPage({
       </div>
 
       <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-        {exam.title} — {subject.name}
+        ЕГЭ — {data.name}
       </h1>
 
       {!submitted && (
@@ -78,7 +72,7 @@ export default function TestPage({
       )}
 
       <div className="mt-6 space-y-5">
-        {subject.questions.map((q, idx) => {
+        {data.questions.map((q, idx) => {
           const selected = answers[q.id];
           const isCorrect = selected === q.correct;
 
