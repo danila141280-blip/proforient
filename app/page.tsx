@@ -17,7 +17,6 @@ type University = {
   name: string;
   city: string;
   address?: string;
-  photo?: string;
   rating?: number;
   places?: number;
   type: string;
@@ -171,13 +170,11 @@ export default function Home() {
             results.map((u) => {
               const rating = u.rating ?? 4.0;
               const fullStars = Math.round(rating);
-              const index = allUniversities.findIndex((x) => x.name === u.name);
 
               return (
-                <Link
+                <div
                   key={u.name}
-                  href={`/institution/${index}`}
-                  className="block rounded-2xl bg-white dark:bg-slate-900 p-4 shadow-sm border border-slate-200 dark:border-slate-800 hover:border-blue-400 transition"
+                  className="rounded-2xl bg-white dark:bg-slate-900 p-4 shadow-sm border border-slate-200 dark:border-slate-800"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
@@ -187,11 +184,18 @@ export default function Home() {
                       {u.type}
                     </span>
                   </div>
+
                   <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                     {u.city}
                   </p>
 
-                  <div className="mt-1 flex items-center gap-1">
+                  {u.address && (
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                      Адрес: {u.address}
+                    </p>
+                  )}
+
+                  <div className="mt-2 flex items-center gap-1">
                     {Array.from({ length: 5 }).map((_, i) => (
                       <span
                         key={i}
@@ -205,9 +209,27 @@ export default function Home() {
                       </span>
                     ))}
                     <span className="ml-1 text-xs text-slate-500 dark:text-slate-400">
-                      {rating.toFixed(1)}
+                      {rating.toFixed(1)} / 5
                     </span>
                   </div>
+
+                  {u.subjects.length > 0 && (
+                    <div className="mt-3">
+                      <div className="text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                        Что сдавать
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {u.subjects.map((s) => (
+                          <span
+                            key={s}
+                            className="rounded-full bg-blue-50 dark:bg-blue-900/40 px-3 py-1 text-xs text-blue-700 dark:text-blue-200"
+                          >
+                            {s}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   <div className="mt-3 space-y-2">
                     {u.programs.length === 0 ? (
@@ -246,7 +268,7 @@ export default function Home() {
                       ))
                     )}
                   </div>
-                </Link>
+                </div>
               );
             })
           )}
