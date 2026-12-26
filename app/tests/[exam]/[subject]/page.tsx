@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { use, useState } from "react";
 import Link from "next/link";
 import tests from "../../../../data/tests.json";
 
@@ -28,10 +28,11 @@ const allTests = tests as Record<string, Exam>;
 export default function TestPage({
   params,
 }: {
-  params: { exam: string; subject: string };
+  params: Promise<{ exam: string; subject: string }>;
 }) {
-  const exam = allTests[params.exam];
-  const subject = exam?.subjects.find((s) => s.id === params.subject);
+  const { exam: examId, subject: subjectId } = use(params);
+  const exam = allTests[examId];
+  const subject = exam?.subjects.find((s) => s.id === subjectId);
 
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
