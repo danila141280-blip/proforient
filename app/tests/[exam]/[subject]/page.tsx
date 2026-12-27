@@ -49,7 +49,7 @@ export default function TestPage({
       <main className="mx-auto max-w-3xl px-4 py-6">
         <p className="text-slate-600 dark:text-slate-300">Тест не найден.</p>
         <Link href="/tests" className="text-blue-600 underline mt-2 inline-block">
-          ← К списку пробников
+          ← К списку тестов
         </Link>
       </main>
     );
@@ -74,7 +74,7 @@ export default function TestPage({
     <main className="mx-auto max-w-3xl px-4 py-6">
       <div className="mb-4">
         <Link href="/tests" className="text-sm text-blue-600 dark:text-blue-400">
-          ← К списку пробников
+          ← К списку тестов
         </Link>
       </div>
 
@@ -204,7 +204,7 @@ export default function TestPage({
               href="/tests"
               className="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-center text-slate-700 dark:text-slate-200"
             >
-              К списку пробников
+              К списку тестов
             </Link>
           </div>
         </section>
