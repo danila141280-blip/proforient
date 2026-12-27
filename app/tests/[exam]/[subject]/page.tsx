@@ -5,6 +5,7 @@ import Link from "next/link";
 import egeMath from "../../../../data/tests/ege-math.json";
 import egeRussian from "../../../../data/tests/ege-russian.json";
 import egePhysics from "../../../../data/tests/ege-physics.json";
+import egeInformatics from "../../../../data/tests/ege-informatics.json";
 
 type Question = {
   id: number;
@@ -26,6 +27,7 @@ const subjects: Record<string, Subject> = {
   math: egeMath as Subject,
   russian: egeRussian as Subject,
   physics: egePhysics as Subject,
+  informatics: egeInformatics as Subject,
 };
 
 const normalize = (s: string) =>
