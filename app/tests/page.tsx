@@ -1,6 +1,7 @@
 import Link from "next/link";
 import egeMath from "../../data/tests/ege-math.json";
 import egeRussian from "../../data/tests/ege-russian.json";
+import egePhysics from "../../data/tests/ege-physics.json";
 
 type Subject = {
   id: string;
@@ -11,6 +12,7 @@ type Subject = {
 const subjects: Subject[] = [
   egeMath as Subject,
   egeRussian as Subject,
+  egePhysics as Subject,
 ];
 
 export default function TestsPage() {
