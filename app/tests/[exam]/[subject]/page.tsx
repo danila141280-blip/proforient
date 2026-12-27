@@ -26,6 +26,9 @@ const subjects: Record<string, Subject> = {
   russian: egeRussian as Subject,
 };
 
+const normalize = (s: string) =>
+  s.trim().toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ");
+
 export default function TestPage({
   params,
 }: {
@@ -53,7 +56,7 @@ export default function TestPage({
 
   const isCorrect = (q: Question) => {
     if (q.type === "choice") return answers[q.id] === q.correct;
-    return String(answers[q.id] ?? "").trim().toLowerCase() === String(q.answer).trim().toLowerCase();
+    return normalize(String(answers[q.id] ?? "")) === normalize(String(q.answer ?? ""));
   };
 
   const correctCount = data.questions.filter(isCorrect).length;
