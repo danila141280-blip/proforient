@@ -3,12 +3,15 @@
 import { use, useState } from "react";
 import Link from "next/link";
 import egeMath from "../../../../data/tests/ege-math.json";
+import egeRussian from "../../../../data/tests/ege-russian.json";
 
 type Question = {
   id: number;
+  type: "choice" | "input";
   question: string;
-  options: string[];
-  correct: number;
+  options?: string[];
+  correct?: number;
+  answer?: string;
   explanation: string;
 };
 
@@ -18,17 +21,20 @@ type Subject = {
   questions: Question[];
 };
 
-const egeMathData = egeMath as Subject;
+const subjects: Record<string, Subject> = {
+  math: egeMath as Subject,
+  russian: egeRussian as Subject,
+};
 
 export default function TestPage({
   params,
 }: {
   params: Promise<{ exam: string; subject: string }>;
 }) {
-  const { exam, subject } = use(params);
-  const data = exam === "ege" && subject === "math" ? egeMathData : null;
+  const { subject } = use(params);
+  const data = subjects[subject];
 
-  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [answers, setAnswers] = useState<Record<number, string | number>>({});
   const [submitted, setSubmitted] = useState(false);
 
   if (!data) {
@@ -44,13 +50,17 @@ export default function TestPage({
 
   const total = data.questions.length;
   const answered = Object.keys(answers).length;
-  const correctCount = data.questions.filter(
-    (q) => answers[q.id] === q.correct
-  ).length;
 
-  const handleSelect = (qid: number, optionIndex: number) => {
+  const isCorrect = (q: Question) => {
+    if (q.type === "choice") return answers[q.id] === q.correct;
+    return String(answers[q.id] ?? "").trim().toLowerCase() === String(q.answer).trim().toLowerCase();
+  };
+
+  const correctCount = data.questions.filter(isCorrect).length;
+
+  const handleSelect = (qid: number, value: string | number) => {
     if (submitted) return;
-    setAnswers((prev) => ({ ...prev, [qid]: optionIndex }));
+    setAnswers((prev) => ({ ...prev, [qid]: value }));
   };
 
   return (
@@ -74,7 +84,7 @@ export default function TestPage({
       <div className="mt-6 space-y-5">
         {data.questions.map((q, idx) => {
           const selected = answers[q.id];
-          const isCorrect = selected === q.correct;
+          const correct = isCorrect(q);
 
           return (
             <section
@@ -85,52 +95,65 @@ export default function TestPage({
                 {idx + 1}. {q.question}
               </div>
 
-              <div className="mt-3 space-y-2">
-                {q.options.map((opt, i) => {
-                  const chosen = selected === i;
-                  let cls =
-                    "block w-full text-left rounded-xl border px-3 py-2 text-sm transition";
+              {q.type === "choice" && q.options ? (
+                <div className="mt-3 space-y-2">
+                  {q.options.map((opt, i) => {
+                    const chosen = selected === i;
+                    let cls =
+                      "block w-full text-left rounded-xl border px-3 py-2 text-sm transition";
 
-                  if (!submitted) {
-                    cls += chosen
-                      ? " border-blue-500 bg-blue-50 dark:bg-blue-900/40 text-blue-800 dark:text-blue-100"
-                      : " border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-blue-400";
-                  } else {
-                    if (i === q.correct) {
-                      cls +=
-                        " border-emerald-500 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-100";
-                    } else if (chosen) {
-                      cls +=
-                        " border-red-500 bg-red-50 dark:bg-red-900/40 text-red-800 dark:text-red-100";
+                    if (!submitted) {
+                      cls += chosen
+                        ? " border-blue-500 bg-blue-50 dark:bg-blue-900/40 text-blue-800 dark:text-blue-100"
+                        : " border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-blue-400";
                     } else {
-                      cls +=
-                        " border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400";
+                      if (i === q.correct) {
+                        cls +=
+                          " border-emerald-500 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-100";
+                      } else if (chosen) {
+                        cls +=
+                          " border-red-500 bg-red-50 dark:bg-red-900/40 text-red-800 dark:text-red-100";
+                      } else {
+                        cls +=
+                          " border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400";
+                      }
                     }
-                  }
 
-                  return (
-                    <button
-                      key={i}
-                      onClick={() => handleSelect(q.id, i)}
-                      disabled={submitted}
-                      className={cls}
-                    >
-                      {opt}
-                    </button>
-                  );
-                })}
-              </div>
+                    return (
+                      <button
+                        key={i}
+                        onClick={() => handleSelect(q.id, i)}
+                        disabled={submitted}
+                        className={cls}
+                      >
+                        {opt}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="mt-3">
+                  <input
+                    type="text"
+                    value={String(selected ?? "")}
+                    onChange={(e) => handleSelect(q.id, e.target.value)}
+                    disabled={submitted}
+                    placeholder="Введите ответ"
+                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-blue-500"
+                  />
+                </div>
+              )}
 
               {submitted && (
                 <div className="mt-3 rounded-xl bg-slate-50 dark:bg-slate-800 p-3 text-sm">
                   <div
                     className={
-                      isCorrect
+                      correct
                         ? "font-semibold text-emerald-600 dark:text-emerald-400"
                         : "font-semibold text-red-600 dark:text-red-400"
                     }
                   >
-                    {isCorrect ? "✅ Верно" : "❌ Неверно"}
+                    {correct ? "✅ Верно" : "❌ Неверно"}
                   </div>
                   <div className="mt-1 text-slate-600 dark:text-slate-300">
                     {q.explanation}
